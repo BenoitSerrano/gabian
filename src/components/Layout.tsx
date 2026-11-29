@@ -17,7 +17,7 @@ function Layout(props: { children: ReactNode }) {
         <>
             {/* Barre blanche, liseré bleu ciel : le bleu foncé garde les textes lisibles. */}
             <AppBar
-                position="static"
+                position="sticky"
                 elevation={0}
                 color="inherit"
                 sx={{ backgroundColor: '#ffffff', borderBottom: `3px solid ${SKY}` }}

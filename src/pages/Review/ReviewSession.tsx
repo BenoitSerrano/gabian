@@ -319,7 +319,7 @@ function ReviewSession(props: { session: dailySessionType }) {
 const LEVEL_LABELS: Record<levelType, string> = { 1: 'Débutant', 2: 'Intermédiaire', 3: 'Avancé' };
 
 function LevelChip(props: { level: levelType }) {
-    return <Chip variant="outlined" size="small" label={LEVEL_LABELS[props.level]} />;
+    return <Chip variant="outlined" label={LEVEL_LABELS[props.level]} />;
 }
 
 function AnswerFeedback(props: { result: answerResultType; direction: directionType }) {

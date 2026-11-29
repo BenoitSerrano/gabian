@@ -37,8 +37,7 @@ function Home() {
     }
 
     const { reviewCards, newWords, stats } = sessionQuery.data;
-    const todayItemCount = reviewCards.length + newWords.length;
-    const hasWorkToday = todayItemCount > 0;
+    const hasWorkToday = reviewCards.length + newWords.length > 0;
     const progress = stats.totalWordCount
         ? (100 * stats.startedWordCount) / stats.totalWordCount
         : 0;
@@ -49,8 +48,12 @@ function Home() {
                 <Typography variant="h1">
                     {meQuery.data ? `Hallo ${meQuery.data.username} !` : 'Hallo !'}
                 </Typography>
-                <GabiSays expression={hasWorkToday ? 'neutral' : 'happy'}>
-                    {getGabiMessage(todayItemCount, stats.streakDays)}
+                <GabiSays expression={reviewCards.length > 0 ? 'neutral' : 'happy'}>
+                    {getGabiMessage({
+                        reviewCount: reviewCards.length,
+                        newWordCount: newWords.length,
+                        streakDays: stats.streakDays,
+                    })}
                 </GabiSays>
 
                 <Card sx={{ p: 6 }}>
@@ -125,16 +128,19 @@ function Home() {
     );
 }
 
-/** Message de Gabi : tout est fait, sinon la série en cours, sinon le travail du jour. */
-function getGabiMessage(todayItemCount: number, streakDays: number) {
-    if (todayItemCount === 0) {
-        return 'Tout est révisé, reviens demain !';
-    }
-    const workLeft = `${todayItemCount} mot${todayItemCount > 1 ? 's' : ''} t’attend${todayItemCount > 1 ? 'ent' : ''} aujourd’hui !`;
-    if (streakDays >= 2) {
-        return `${streakDays} jours de suite, bravo ! ${workLeft}`;
-    }
-    return workLeft;
+/**
+ * Message de Gabi : il compte les révisions du jour (cartes dues et sens débloqués), pas les
+ * nouveaux mots, toujours disponibles. Série en cours en préfixe à partir de 2 jours.
+ */
+function getGabiMessage(params: { reviewCount: number; newWordCount: number; streakDays: number }) {
+    const { reviewCount, newWordCount, streakDays } = params;
+    const message =
+        reviewCount > 0
+            ? `${reviewCount} mot${reviewCount > 1 ? 's' : ''} à réviser aujourd’hui !`
+            : newWordCount > 0
+              ? 'Tes révisions sont faites ! Tu peux apprendre de nouveaux mots.'
+              : 'Tout est révisé, reviens demain !';
+    return streakDays >= 2 ? `${streakDays} jours de suite, bravo ! ${message}` : message;
 }
 
 function SmallCounter(props: { value: number; label: string }) {
