@@ -53,6 +53,8 @@ type dailySessionType = {
         dueTomorrowWordCount: number;
         /** Points gagnés aujourd'hui, toutes sessions confondues. */
         todayPoints: number;
+        /** Série en cours de jours d'activité consécutifs (finissant aujourd'hui ou hier). */
+        streakDays: number;
     };
 };
 
@@ -75,6 +77,9 @@ type badgesType = {
     badges: badgeType[];
 };
 
+/** Badge tout juste obtenu, renvoyé avec la réponse pour être fêté. */
+type newBadgeType = Pick<badgeType, 'id' | 'kind' | 'threshold' | 'label' | 'description'>;
+
 /** Points gagnés un jour donné (YYYY-MM-DD). */
 type dailyPointsType = { day: string; points: number };
 
@@ -85,15 +90,21 @@ type answerResultType = {
     expectedAnswers: string[];
     intervalDays: number;
     dueDate: string;
+    newBadges: newBadgeType[];
 };
 
-type markWordAsKnownResultType = { intervalDays: number; newWords: newWordType[] };
+type markWordAsKnownResultType = {
+    intervalDays: number;
+    newWords: newWordType[];
+    newBadges: newBadgeType[];
+};
 
 export type {
     userType,
     badgeKindType,
     badgeType,
     badgesType,
+    newBadgeType,
     dailyPointsType,
     directionType,
     tagSummaryType,

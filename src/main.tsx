@@ -1,4 +1,9 @@
 import { StrictMode } from 'react';
+// Polices servies par l'app (pas d'appel à Google Fonts) : Baloo 2 pour les titres, Nunito pour le texte.
+import '@fontsource/baloo-2/latin-800.css';
+import '@fontsource/nunito/latin-400.css';
+import '@fontsource/nunito/latin-600.css';
+import '@fontsource/nunito/latin-700.css';
 import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';

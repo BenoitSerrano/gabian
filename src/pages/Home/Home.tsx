@@ -2,6 +2,7 @@ import { Button, Card, CircularProgress, LinearProgress, Stack, Typography } fro
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { GabiSays } from '../../components/GabiSays';
 import { Layout } from '../../components/Layout';
 import { TagCard, TagGrid } from '../../components/TagCard';
 import { api } from '../../lib/api';
@@ -36,7 +37,8 @@ function Home() {
     }
 
     const { reviewCards, newWords, stats } = sessionQuery.data;
-    const hasWorkToday = reviewCards.length + newWords.length > 0;
+    const todayItemCount = reviewCards.length + newWords.length;
+    const hasWorkToday = todayItemCount > 0;
     const progress = stats.totalWordCount
         ? (100 * stats.startedWordCount) / stats.totalWordCount
         : 0;
@@ -47,6 +49,9 @@ function Home() {
                 <Typography variant="h1">
                     {meQuery.data ? `Hallo ${meQuery.data.username} !` : 'Hallo !'}
                 </Typography>
+                <GabiSays expression={hasWorkToday ? 'neutral' : 'happy'}>
+                    {getGabiMessage(todayItemCount, stats.streakDays)}
+                </GabiSays>
 
                 <Card sx={{ p: 6 }}>
                     <Stack spacing={4}>
@@ -71,11 +76,7 @@ function Home() {
                             >
                                 Commencer
                             </Button>
-                        ) : (
-                            <Typography color="text.secondary">
-                                Rien à réviser pour aujourd’hui. Reviens demain !
-                            </Typography>
-                        )}
+                        ) : null}
                     </Stack>
                 </Card>
 
@@ -122,6 +123,18 @@ function Home() {
             </Stack>
         </Layout>
     );
+}
+
+/** Message de Gabi : tout est fait, sinon la série en cours, sinon le travail du jour. */
+function getGabiMessage(todayItemCount: number, streakDays: number) {
+    if (todayItemCount === 0) {
+        return 'Tout est révisé, reviens demain !';
+    }
+    const workLeft = `${todayItemCount} mot${todayItemCount > 1 ? 's' : ''} t’attend${todayItemCount > 1 ? 'ent' : ''} aujourd’hui !`;
+    if (streakDays >= 2) {
+        return `${streakDays} jours de suite, bravo ! ${workLeft}`;
+    }
+    return workLeft;
 }
 
 function SmallCounter(props: { value: number; label: string }) {

@@ -1,6 +1,8 @@
 import { FormEvent, ReactNode } from 'react';
 import { Button, Card, Stack, Typography, styled } from '@mui/material';
 import { Link } from 'react-router-dom';
+import { Gabi } from '../../components/Gabi';
+import { SKY_PALE } from '../../theme';
 
 function AuthenticationForm(props: {
     title: string;
@@ -16,14 +18,15 @@ function AuthenticationForm(props: {
             <StyledCard>
                 <form onSubmit={handleSubmit}>
                     <Stack spacing={6}>
-                        <div>
+                        <Stack alignItems="center">
+                            <Gabi decorative width={112} height={112} />
                             <Typography variant="h1" align="center" color="primary">
                                 Gabian
                             </Typography>
                             <Typography align="center" color="text.secondary">
                                 {props.title}
                             </Typography>
-                        </div>
+                        </Stack>
                         <Stack spacing={4}>{props.children}</Stack>
                         <Button
                             type="submit"
@@ -56,6 +59,7 @@ const Page = styled('div')(({ theme }) => ({
     justifyContent: 'center',
     alignItems: 'center',
     padding: theme.spacing(4),
+    backgroundColor: SKY_PALE,
 }));
 
 const StyledCard = styled(Card)(({ theme }) => ({

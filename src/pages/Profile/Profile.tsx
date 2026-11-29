@@ -1,19 +1,11 @@
 import { Card, CircularProgress, LinearProgress, Stack, Typography, styled } from '@mui/material';
-import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
-import MenuBookIcon from '@mui/icons-material/MenuBook';
-import TranslateIcon from '@mui/icons-material/Translate';
 import { useQuery } from '@tanstack/react-query';
 import { Layout } from '../../components/Layout';
 import { PointsChart } from '../../components/PointsChart';
 import { api } from '../../lib/api';
+import { BADGE_KINDS, badgeIconType } from '../../lib/badgeKinds';
 import { QUERY_KEYS } from '../../lib/queryKeys';
-import { badgeKindType, badgeType } from '../../types';
-
-const KINDS: Array<{ kind: badgeKindType; title: string; Icon: typeof MenuBookIcon }> = [
-    { kind: 'learned_words', title: 'Mots appris', Icon: MenuBookIcon },
-    { kind: 'streak_days', title: 'Jours de suite', Icon: LocalFireDepartmentIcon },
-    { kind: 'languages', title: 'Langues', Icon: TranslateIcon },
-];
+import { badgeType } from '../../types';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' });
 
@@ -73,7 +65,7 @@ function Profile() {
                             </Stack>
                         </Card>
 
-                        {KINDS.map(({ kind, title, Icon }) => (
+                        {BADGE_KINDS.map(({ kind, title, Icon }) => (
                             <Card key={kind} sx={{ p: 6 }}>
                                 <Stack spacing={4}>
                                     <Typography variant="h2">{title}</Typography>
@@ -99,7 +91,7 @@ function Profile() {
 }
 
 /** Badge obtenu (en couleur, avec sa date) ou à obtenir (grisé, avec la progression). */
-function BadgeCard(props: { badge: badgeType; Icon: typeof MenuBookIcon }) {
+function BadgeCard(props: { badge: badgeType; Icon: badgeIconType }) {
     const { badge, Icon } = props;
     const isEarned = badge.earnedOn !== null;
     return (

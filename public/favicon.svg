@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f4e5f"/><text x="32" y="44" font-family="Trebuchet MS, sans-serif" font-size="34" font-weight="bold" fill="#f6c453" text-anchor="middle">G</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#38a6d8"/>
+  <circle cx="32" cy="36" r="22" fill="#ffffff" stroke="#17303f" stroke-width="3"/>
+  <circle cx="24" cy="32" r="4.5" fill="#17303f"/>
+  <circle cx="40" cy="32" r="4.5" fill="#17303f"/>
+  <circle cx="25.6" cy="30.4" r="1.6" fill="#ffffff"/>
+  <circle cx="41.6" cy="30.4" r="1.6" fill="#ffffff"/>
+  <path d="M26 39 Q32 36 38 39 Q36 47 32 50 Q28 47 26 39 Z" fill="#f6c453" stroke="#17303f" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

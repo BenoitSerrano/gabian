@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import {
     Alert,
     Button,
@@ -9,11 +9,12 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CancelIcon from '@mui/icons-material/Cancel';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { BadgeDialog } from '../../components/BadgeDialog';
+import { Gabi } from '../../components/Gabi';
 import { api, useApiCall } from '../../lib/api';
+import { animation, bounce, fireConfetti, shake } from '../../lib/celebrate';
 import { formatNextReview } from '../../lib/formatNextReview';
 import { QUERY_KEYS } from '../../lib/queryKeys';
 import { ROUTE_PATHS } from '../../routes/routePaths';
@@ -24,6 +25,7 @@ import {
     directionType,
     markWordAsKnownResultType,
     levelType,
+    newBadgeType,
 } from '../../types';
 import { getCardLabels, getCardLanguages } from '../../lib/languages';
 import { buildInitialQueue, queueItemType, replaceKnownNewWord } from './buildInitialQueue';
@@ -38,36 +40,69 @@ function ReviewSession(props: { session: dailySessionType }) {
     const [sessionNewWordIds, setSessionNewWordIds] = useState(
         () => new Set(props.session.newWords.map((word) => word.id)),
     );
+    // Badges gagnés pendant la session, fêtés un par un.
+    const [pendingBadges, setPendingBadges] = useState<newBadgeType[]>([]);
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     const { displayAlert } = useAlert();
 
     const markWordAsKnownApiCall = useApiCall({
         apiCall: api.markWordAsKnown,
-        onSuccess: (data, params) => handleWordMarkedAsKnown(params.wordId, data),
+        onSuccess: (data, params) => {
+            handleWordMarkedAsKnown(params.wordId, data);
+            celebrateBadges(data.newBadges);
+        },
     });
 
     const submitAnswerApiCall = useApiCall({
         apiCall: api.submitAnswer,
-        onSuccess: (data) => setResult(data),
+        onSuccess: (data) => {
+            setResult(data);
+            celebrateBadges(data.newBadges);
+        },
     });
 
     const current = queue[0];
+    const hasWorkedThisSession = doneCount > 0;
+    const isFinished = !current;
+
+    // Confettis en fin de session, seulement si on vient de travailler (pas sur un écran vide).
+    useEffect(() => {
+        if (isFinished && hasWorkedThisSession) {
+            fireConfetti();
+        }
+    }, [isFinished, hasWorkedThisSession]);
+
+    const badgeDialog = (
+        <BadgeDialog
+            badge={pendingBadges[0]}
+            onClose={() => setPendingBadges((badges) => badges.slice(1))}
+        />
+    );
 
     if (!current) {
+        const tagLabel = props.session.tag?.label;
         return (
             <Card sx={{ p: 8, textAlign: 'center' }}>
                 <Stack spacing={4} alignItems="center">
-                    <Typography variant="h1">Fertig ! 🎉</Typography>
+                    <Gabi decorative expression="happy" width={140} height={140} />
+                    <Typography variant="h1">
+                        {hasWorkedThisSession ? 'Fertig !' : 'Alles erledigt !'}
+                    </Typography>
                     <Typography>
-                        {props.session.tag
-                            ? `C’est terminé pour « ${props.session.tag.label} » aujourd’hui !`
-                            : 'C’est terminé pour aujourd’hui, à demain !'}
+                        {hasWorkedThisSession
+                            ? tagLabel
+                                ? `C’est terminé pour « ${tagLabel} » aujourd’hui, bravo !`
+                                : 'C’est terminé pour aujourd’hui, bravo ! À demain !'
+                            : tagLabel
+                              ? `Rien à réviser pour « ${tagLabel} » aujourd’hui. Reviens demain !`
+                              : 'Rien à réviser aujourd’hui. Reviens demain !'}
                     </Typography>
                     <Button variant="contained" onClick={() => navigate(ROUTE_PATHS.HOME)}>
                         Retour à l’accueil
                     </Button>
                 </Stack>
+                {badgeDialog}
             </Card>
         );
     }
@@ -87,7 +122,16 @@ function ReviewSession(props: { session: dailySessionType }) {
                 {queue.length} restant{queue.length > 1 ? 's' : ''}
             </Typography>
 
-            <Card sx={{ p: 8 }}>
+            {/* Petit saut sur une bonne réponse, secousse sur une mauvaise. */}
+            <Card
+                sx={{
+                    p: 8,
+                    ...(result &&
+                        (result.isCorrect
+                            ? animation(bounce, '450ms')
+                            : animation(shake, '450ms'))),
+                }}
+            >
                 {current.kind === 'discover' ? (
                     <Stack spacing={6} alignItems="center" textAlign="center">
                         <Stack direction="row" spacing={2}>
@@ -213,8 +257,17 @@ function ReviewSession(props: { session: dailySessionType }) {
                     </form>
                 )}
             </Card>
+            {badgeDialog}
         </Stack>
     );
+
+    function celebrateBadges(newBadges: newBadgeType[]) {
+        if (newBadges.length === 0) {
+            return;
+        }
+        setPendingBadges((badges) => [...badges, ...newBadges]);
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.badges });
+    }
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -272,18 +325,24 @@ function LevelChip(props: { level: levelType }) {
 function AnswerFeedback(props: { result: answerResultType; direction: directionType }) {
     const { result } = props;
     const expectedAnswers = <strong>{result.expectedAnswers.join(' · ')}</strong>;
+    const gabiIcon = (
+        <Gabi decorative expression={result.isCorrect ? 'happy' : 'cheer'} width={52} height={52} />
+    );
+    const alertSx = { width: '100%', alignItems: 'center', textAlign: 'left' };
     if (result.isCorrect) {
         return (
-            <Alert icon={<CheckCircleIcon />} severity="success" sx={{ width: '100%' }}>
+            <Alert icon={gabiIcon} severity="success" sx={alertSx}>
                 {/* En allemand, on rappelle la forme complète (avec l'article). */}
                 Richtig !{props.direction === 'reverse' && <> {expectedAnswers}.</>}{' '}
                 {formatNextReview(result.intervalDays)}.
+                {result.points > 0 && <strong> +{result.points} points</strong>}
             </Alert>
         );
     }
     return (
-        <Alert icon={<CancelIcon />} severity="error" sx={{ width: '100%', textAlign: 'left' }}>
-            La bonne réponse était : {expectedAnswers}. Ce mot reviendra plus tard dans la session.
+        <Alert icon={gabiIcon} severity="error" sx={alertSx}>
+            Pas grave ! La bonne réponse était : {expectedAnswers}. Ce mot reviendra plus tard dans
+            la session.
         </Alert>
     );
 }
