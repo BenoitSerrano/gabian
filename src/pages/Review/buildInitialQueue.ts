@@ -40,17 +40,20 @@ function toDiscoverItem(word: newWordType): queueItemType {
     return { kind: 'discover', word };
 }
 
-/** Un nouveau mot est d'abord interrogé dans le sens allemand → français. */
+/**
+ * Un nouveau mot, présenté dans la langue apprise avec sa traduction, est d'abord interrogé
+ * dans le sens inverse : on montre sa traduction et l'utilisateur tape la langue apprise.
+ */
 function toNewWordQuizItem(word: newWordType): queueItemType {
     return {
         kind: 'quiz',
         card: {
             wordId: word.id,
-            direction: 'forward',
+            direction: 'reverse',
             nature: word.nature,
             level: word.level,
             tags: word.tags,
-            prompt: word.term,
+            prompt: word.translations.join(' · '),
         },
         isNew: true,
     };

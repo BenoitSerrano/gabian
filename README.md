@@ -8,7 +8,9 @@ Le serveur est [multi-usage-api](../multi-usage-api) (client `gabian`, routes `/
 À chaque session de révision, l'utilisateur reçoit :
 
 - **5 nouveaux mots** jamais vus (sans limite par jour : chaque nouvelle session en propose 5 autres),
-  des plus faciles aux plus difficiles : présentés d'abord avec leur traduction, puis interrogés en fin de session ;
+  des plus faciles aux plus difficiles : présentés dans la langue apprise avec leur traduction, puis interrogés
+  en fin de session dans l'autre sens (on montre sa langue, on tape la langue apprise) ; l'autre sens
+  de la carte arrive le lendemain d'une première bonne réponse ;
 - **tous les mots à réviser** ce jour-là (date de révision ≤ aujourd'hui).
 
 Il tape la traduction française (casse, accents et article ignorés) :
