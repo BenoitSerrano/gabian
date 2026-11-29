@@ -1,5 +1,6 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { storage } from '../lib/storage';
+import { Admin } from '../pages/Admin';
 import { SignIn, SignUp } from '../pages/Authentication';
 import { Home } from '../pages/Home';
 import { Profile } from '../pages/Profile';
@@ -22,6 +23,10 @@ function Router() {
                 <Route
                     path={ROUTE_PATHS.PROFILE}
                     element={<Titled title="Profil" page={<Profile />} />}
+                />
+                <Route
+                    path={ROUTE_PATHS.ADMIN}
+                    element={<Titled title="Admin" page={<Admin />} />}
                 />
             </Route>
             <Route element={<AnonymousOnly />}>

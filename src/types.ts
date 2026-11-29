@@ -1,10 +1,19 @@
-type userType = { id: string; username: string; email: string; language: languageType };
+type userType = {
+    id: string;
+    username: string;
+    email: string;
+    language: languageType;
+    /** Accès au panel admin (signalements). */
+    isAdmin: boolean;
+};
 
 /** Langues de l'application (ISO 639-1). */
 type languageType = 'fr' | 'de';
 
 /** forward : langue apprise → langue de l'utilisateur ; reverse : l'inverse. */
 type directionType = 'forward' | 'reverse';
+
+type genderType = 'masculine' | 'feminine' | 'neuter';
 
 type natureType = 'noun' | 'verb' | 'adjective' | 'adverb' | 'expression';
 /** Niveau de difficulté : 1 (débutant) à 3 (avancé). */
@@ -91,6 +100,52 @@ type answerResultType = {
     intervalDays: number;
     dueDate: string;
     newBadges: newBadgeType[];
+    /** Mauvaise réponse déjà signalée par l'utilisateur : le bouton affiche « Signalé ✓ ». */
+    isAlreadyReported: boolean;
+};
+
+type reportStatusType = 'pending' | 'accepted' | 'refused';
+type reportFilterType = 'pending' | 'processed';
+
+/** Clé d'un groupe de signalements : même mot, même sens, même terme normalisé, même genre. */
+type reportGroupKeyType = {
+    wordId: string;
+    direction: directionType;
+    normalizedTerm: string;
+    gender: genderType | null;
+};
+
+/** Groupe de signalements d'une même réponse, vu par un admin. */
+type reportGroupType = {
+    key: reportGroupKeyType;
+    status: reportStatusType;
+    /** Réponse proposée, sans article. */
+    term: string;
+    answerLanguage: languageType;
+    /** Réponse proposée avec son article pour un nom ("le toutou"). */
+    formattedAnswer: string;
+    word: {
+        id: string;
+        languageOrigin: languageType;
+        languageTarget: languageType;
+        nature: natureType;
+        level: levelType;
+        term: string;
+        termVariants: string[];
+        translations: string[];
+    };
+    reportCount: number;
+    reports: {
+        id: string;
+        username: string;
+        answer: string;
+        comment: string | null;
+        createdAt: string;
+    }[];
+    firstReportedAt: string;
+    lastReportedAt: string;
+    decidedAt: string | null;
+    accepted: { term: string; gender: genderType | null } | null;
 };
 
 type markWordAsKnownResultType = {
@@ -101,6 +156,11 @@ type markWordAsKnownResultType = {
 
 export type {
     userType,
+    genderType,
+    reportStatusType,
+    reportFilterType,
+    reportGroupKeyType,
+    reportGroupType,
     badgeKindType,
     badgeType,
     badgesType,

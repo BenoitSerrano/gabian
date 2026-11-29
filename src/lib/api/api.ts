@@ -4,8 +4,12 @@ import {
     dailyPointsType,
     dailySessionType,
     directionType,
+    genderType,
     languageType,
     markWordAsKnownResultType,
+    reportFilterType,
+    reportGroupKeyType,
+    reportGroupType,
     tagSummaryType,
     userType,
 } from '../../types';
@@ -21,6 +25,9 @@ const api = {
     markWordAsKnown,
     getBadges,
     getDailyPoints,
+    reportAnswer,
+    getAdminReports,
+    decideReports,
 };
 
 async function createUser(params: {
@@ -75,6 +82,37 @@ async function getBadges() {
 /** Points gagnés chaque jour sur les 30 derniers jours, du plus ancien à aujourd'hui. */
 async function getDailyPoints() {
     return performApiCall<dailyPointsType[]>('points', 'GET');
+}
+
+/** Signale une mauvaise réponse qui aurait dû être acceptée (genre obligatoire pour un nom). */
+async function reportAnswer(params: {
+    wordId: string;
+    direction: directionType;
+    answer: string;
+    gender: genderType | null;
+    comment: string;
+}) {
+    return performApiCall<{ isReported: boolean }>('answer-reports', 'POST', params);
+}
+
+/** Admin : signalements regroupés, en attente ou traités. */
+async function getAdminReports(filter: reportFilterType) {
+    return performApiCall<reportGroupType[]>(`admin/reports?status=${filter}`, 'GET');
+}
+
+/** Admin : refuser, accepter telle quelle, ou accepter en modifiant terme et genre. */
+async function decideReports(
+    params: reportGroupKeyType &
+        (
+            | { decision: 'refuse' }
+            | { decision: 'accept'; acceptedTerm?: string; acceptedGender?: genderType | null }
+        ),
+) {
+    return performApiCall<{ status: 'accepted' | 'refused' }>(
+        'admin/reports/decision',
+        'POST',
+        params,
+    );
 }
 
 export { api };

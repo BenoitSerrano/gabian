@@ -1,8 +1,11 @@
 import { ReactNode } from 'react';
-import { AppBar, Button, Container, Toolbar, Typography, styled } from '@mui/material';
+import { AppBar, Box, Button, Container, Toolbar, Typography, styled } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import PersonIcon from '@mui/icons-material/Person';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from '../lib/api';
+import { QUERY_KEYS } from '../lib/queryKeys';
 import { Link, useNavigate } from 'react-router-dom';
 import { storage } from '../lib/storage';
 import { SKY } from '../theme';
@@ -12,6 +15,7 @@ import { ROUTE_PATHS } from '../routes/routePaths';
 function Layout(props: { children: ReactNode }) {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const meQuery = useQuery({ queryKey: QUERY_KEYS.me, queryFn: api.getMe });
 
     return (
         <>
@@ -29,17 +33,15 @@ function Layout(props: { children: ReactNode }) {
                             Gabian
                         </Typography>
                     </Brand>
-                    <Button
-                        color="primary"
-                        component={Link}
-                        to={ROUTE_PATHS.PROFILE}
-                        startIcon={<PersonIcon />}
-                    >
-                        Profil
-                    </Button>
-                    <Button color="primary" startIcon={<LogoutIcon />} onClick={logout}>
-                        Déconnexion
-                    </Button>
+                    {meQuery.data?.isAdmin && (
+                        <HeaderButton
+                            label="Admin"
+                            icon={<AdminPanelSettingsIcon />}
+                            to={ROUTE_PATHS.ADMIN}
+                        />
+                    )}
+                    <HeaderButton label="Profil" icon={<PersonIcon />} to={ROUTE_PATHS.PROFILE} />
+                    <HeaderButton label="Déconnexion" icon={<LogoutIcon />} onClick={logout} />
                 </Toolbar>
             </AppBar>
             <Main maxWidth="sm">{props.children}</Main>
@@ -51,6 +53,33 @@ function Layout(props: { children: ReactNode }) {
         queryClient.clear();
         navigate(ROUTE_PATHS.SIGN_IN);
     }
+}
+
+/** Bouton de la barre : icône seule sur petit écran (libellé gardé pour les lecteurs d'écran). */
+function HeaderButton(props: {
+    label: string;
+    icon: ReactNode;
+    to?: string;
+    onClick?: () => void;
+}) {
+    const linkProps = props.to ? { component: Link, to: props.to } : { onClick: props.onClick };
+    return (
+        <Button
+            color="primary"
+            aria-label={props.label}
+            {...linkProps}
+            sx={{
+                minWidth: 0,
+                px: { xs: 2, sm: 5 },
+                '& .MuiButton-startIcon': { mr: { xs: 0, sm: 2 }, ml: { xs: 0, sm: -1 } },
+            }}
+            startIcon={props.icon}
+        >
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                {props.label}
+            </Box>
+        </Button>
+    );
 }
 
 const Brand = styled(Link)({

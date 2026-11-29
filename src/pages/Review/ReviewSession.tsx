@@ -9,10 +9,12 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
+import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { BadgeDialog } from '../../components/BadgeDialog';
 import { Gabi } from '../../components/Gabi';
+import { ReportAnswerDialog } from '../../components/ReportAnswerDialog';
 import { api, useApiCall } from '../../lib/api';
 import { animation, bounce, fireConfetti, shake } from '../../lib/celebrate';
 import { formatNextReview } from '../../lib/formatNextReview';
@@ -36,6 +38,9 @@ function ReviewSession(props: { session: dailySessionType }) {
     const [doneCount, setDoneCount] = useState(0);
     const [answer, setAnswer] = useState('');
     const [result, setResult] = useState<answerResultType | undefined>();
+    // Signalement de la mauvaise réponse en cours (« ma réponse est correcte »).
+    const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
+    const [isReported, setIsReported] = useState(false);
     // Nouveaux mots déjà intégrés à la session, pour n'ajouter que les vrais remplaçants.
     const [sessionNewWordIds, setSessionNewWordIds] = useState(
         () => new Set(props.session.newWords.map((word) => word.id)),
@@ -58,6 +63,7 @@ function ReviewSession(props: { session: dailySessionType }) {
         apiCall: api.submitAnswer,
         onSuccess: (data) => {
             setResult(data);
+            setIsReported(data.isAlreadyReported);
             celebrateBadges(data.newBadges);
         },
     });
@@ -233,6 +239,22 @@ function ReviewSession(props: { session: dailySessionType }) {
                                         result={result}
                                         direction={current.card.direction}
                                     />
+                                    {!result.isCorrect && (
+                                        <Button
+                                            size="small"
+                                            color="inherit"
+                                            startIcon={
+                                                isReported ? undefined : <FlagOutlinedIcon />
+                                            }
+                                            disabled={isReported}
+                                            onClick={() => setIsReportDialogOpen(true)}
+                                            sx={{ color: 'text.secondary' }}
+                                        >
+                                            {isReported
+                                                ? 'Signalé ✓'
+                                                : 'Signaler : ma réponse est correcte'}
+                                        </Button>
+                                    )}
                                     <Button
                                         variant="contained"
                                         size="large"
@@ -258,6 +280,23 @@ function ReviewSession(props: { session: dailySessionType }) {
                 )}
             </Card>
             {badgeDialog}
+            {isReportDialogOpen && current.kind === 'quiz' && (
+                <ReportAnswerDialog
+                    open
+                    onClose={() => setIsReportDialogOpen(false)}
+                    onReported={() => {
+                        setIsReported(true);
+                        setIsReportDialogOpen(false);
+                    }}
+                    wordId={current.card.wordId}
+                    direction={current.card.direction}
+                    answer={answer}
+                    answerLanguage={
+                        getCardLanguages(current.card.direction, props.session.languages).answer
+                    }
+                    nature={current.card.nature}
+                />
+            )}
         </Stack>
     );
 
@@ -310,6 +349,7 @@ function ReviewSession(props: { session: dailySessionType }) {
         }
         setAnswer('');
         setResult(undefined);
+        setIsReported(false);
         if (nextQueue.length === 0) {
             queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dailySession });
         }

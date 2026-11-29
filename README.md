@@ -46,7 +46,10 @@ utilisateurs y est rattachée.
 ## Mise en place
 
 1. Créer le projet Supabase `gabian-users` et exécuter dans le SQL Editor `schema.sql`,
-   `words.sql`, `badges.sql`, `points.sql`, puis les fichiers de `seed_words_themes/` dans l'ordre (dans `multi-usage-api/src/clients/gabian/lib/supabase/`).
+   `words.sql`, `badges.sql`, `points.sql`, `answer_reports.sql`, puis les fichiers de `seed_words_themes/` dans l'ordre (dans `multi-usage-api/src/clients/gabian/lib/supabase/`).
+   Après toute création de table, relancer `multi-usage-api/src/lib/supabase/api-roles.sql`
+   (il accorde les tables `gabian_*` au rôle `gabian_api` utilisé par l'API).
+   Pour donner l'accès au panel admin : `update gabian_users set is_admin = true where email = '...';`
 2. Dans le `.env` de multi-usage-api, renseigner `GABIAN_SUPABASE_URL` et
    `GABIAN_SUPABASE_SERVICE_ROLE_KEY` (clé `service_role`, jamais exposée au front).
 3. Ici : `cp .env.example .env.local` et ajuster `VITE_API_BASE_URL` au port de l'API.
