@@ -124,9 +124,6 @@ function ReviewSession(props: { session: dailySessionType }) {
                 </Typography>
             )}
             <LinearProgress variant="determinate" value={progress} />
-            <Typography variant="body2" color="text.secondary" align="right">
-                {queue.length} restant{queue.length > 1 ? 's' : ''}
-            </Typography>
 
             {/* Petit saut sur une bonne réponse, secousse sur une mauvaise. */}
             <Card

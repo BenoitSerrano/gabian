@@ -58,7 +58,7 @@ type dailySessionType = {
         startedWordCount: number;
         /** Mots découverts aujourd'hui avec « C'est noté » (hors mots déjà connus). */
         learnedTodayWordCount: number;
-        /** Mots distincts à réviser demain, révisions en retard comprises. */
+        /** Mots distincts dont une carte est due demain exactement (hors révisions du jour). */
         dueTomorrowWordCount: number;
         /** Points gagnés aujourd'hui, toutes sessions confondues. */
         todayPoints: number;

@@ -129,17 +129,22 @@ function Home() {
 }
 
 /**
- * Message de Gabi : il compte les révisions du jour (cartes dues et sens débloqués), pas les
- * nouveaux mots, toujours disponibles. Série en cours en préfixe à partir de 2 jours.
+ * Message de Gabi : révisions du jour (cartes dues et sens débloqués) et nouveaux mots de la
+ * session, pour que la somme corresponde aux mots de « Commencer ». Série en cours en préfixe
+ * à partir de 2 jours.
  */
 function getGabiMessage(params: { reviewCount: number; newWordCount: number; streakDays: number }) {
     const { reviewCount, newWordCount, streakDays } = params;
+    const reviews = `${reviewCount} mot${reviewCount > 1 ? 's' : ''} à réviser`;
+    const newWords = `${newWordCount} nouveau${newWordCount > 1 ? 'x' : ''} mot${newWordCount > 1 ? 's' : ''} à découvrir`;
     const message =
-        reviewCount > 0
-            ? `${reviewCount} mot${reviewCount > 1 ? 's' : ''} à réviser aujourd’hui !`
-            : newWordCount > 0
-              ? 'Tes révisions sont faites ! Tu peux apprendre de nouveaux mots.'
-              : 'Tout est révisé, reviens demain !';
+        reviewCount > 0 && newWordCount > 0
+            ? `${reviews} et ${newWords} !`
+            : reviewCount > 0
+              ? `${reviews} aujourd’hui !`
+              : newWordCount > 0
+                ? `Tes révisions sont faites ! ${newWords.charAt(0).toUpperCase()}${newWords.slice(1)}.`
+                : 'Tout est révisé, reviens demain !';
     return streakDays >= 2 ? `${streakDays} jours de suite, bravo ! ${message}` : message;
 }
 
